@@ -60,6 +60,7 @@ public class ClientOrderController extends BaseController {
     @RequestMapping(value = "/detail", method = RequestMethod.GET)
     @CrossOrigin
     public ResponseObject detail(HttpServletRequest request) throws BusinessCheckException {
+        UserInfo mtUser = TokenUtil.getUserInfo();
         String orderId = request.getParameter("orderId");
         if (StringUtil.isEmpty(orderId)) {
             return getFailureResult(2000, "订单不能为空");
@@ -69,6 +70,9 @@ public class ClientOrderController extends BaseController {
             orderInfo = orderService.getOrderByOrderSn(orderId);
         } else {
             orderInfo = orderService.getMyOrderById(Integer.parseInt(orderId));
+        }
+        if (orderInfo == null || mtUser == null || !orderInfo.getUserId().equals(mtUser.getId())) {
+            return getFailureResult(2000, "订单信息有误");
         }
         return getSuccessResult(orderInfo);
     }
