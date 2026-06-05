@@ -254,6 +254,14 @@ public class BackendMemberController extends BaseController {
         if (mtUser == null) {
             return getFailureResult(201, "会员信息有误");
         }
+        // Enforce the same cross-merchant ownership check the mutate verbs (updateStatus/delete/save) use:
+        // the member is resolved by id only, so without this a merchant operator could read another
+        // merchant's member PII by enumerating the member id.
+        if (accountInfo.getMerchantId() != null && accountInfo.getMerchantId() > 0) {
+            if (!mtUser.getMerchantId().equals(accountInfo.getMerchantId())) {
+                return getFailureResult(1004);
+            }
+        }
 
         UserDto userDto = new UserDto();
         BeanUtils.copyProperties(mtUser, userDto);
